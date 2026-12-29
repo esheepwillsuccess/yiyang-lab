@@ -91,7 +91,7 @@ const captions={
  case:'拆开案情和裁判说理，遮住结论练习复述',
  historynotes:'核对重复原稿，整理成可自学的逐课讲义',
  lecture:'校订逐字稿，再按专题串联不同课次',
- essay:'按写作用途积累语料，回看修改记录',
+ essay:'拆解 17 篇范文，逐句看换词的理由，再动笔仿写',
  mail:'分任务练习书信，对照原文逐段默写',
  phrases:'归并同义逻辑表达，保留真题例句和出处',
  templates:'把作文模板拆成短句，按中文提示默写',
@@ -124,17 +124,17 @@ function showLive(live){
  $('#live').setAttribute('aria-pressed',live);$('#why').setAttribute('aria-pressed',!live);
  screenBox.scrollTop=0;
 }
-function openDetails(id){
+function openDetails(id,view){
  const p=projects.find(v=>v.id===id);if(!p)return;
  if(!modal.open){prior=document.activeElement;modal.showModal()}else if(depart)depart();
  project=p;$('#dt').textContent=p.title;
  story.innerHTML=`<div class="kicker"><u></u>${groups[p.g]}　/　${p.stat}</div><h2>${p.title}</h2><h3>为什么做</h3><p>${p.issue}</p><h3>设计取舍</h3><p>${p.design}</p><p>${p.iteration}</p><h3>原项目记录</h3><p>${p.result}</p><p>${p.stack}</p><div class="line"><button class="primary" id="again">回到项目体验</button></div>`;
- showLive(true);$('#again').onclick=()=>showLive(true);work.replaceChildren();depart=null;
+ showLive(view!=='design');$('#again').onclick=()=>showLive(true);work.replaceChildren();depart=null;
  if(['map','grade'].includes(id)){
   const frame=document.createElement('iframe');frame.title=p.title;
   frame.srcdoc=originals[id];work.append(frame);
   frame.onload=()=>frame.contentDocument?.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!frame.contentDocument.querySelector('dialog[open],.mm-large'))closeDemo()});
- }else depart=startDemo(p,work);
+ }else depart=startDemo(p,work,view);
  $('.close span').textContent=navStack.length?'返回项目':'作品集';
 }
 function closeDemo(){if(navStack.length){openDetails(navStack.pop());return}modal.close()}
@@ -150,7 +150,10 @@ document.addEventListener('click',e=>{
 list();
 
 
-if(location.hash==='#archive')resetList();
+const shared=new URLSearchParams(location.search);
+const entry=projects.find(p=>p.id===shared.get('project'));
+if(location.hash==='#archive'||entry)resetList();
+if(entry)openDetails(entry.id,shared.get('view'));
 const sourceNote=$('#evidence-note');
 $('a[href="#evidence-note"]').addEventListener('click',()=>{sourceNote.open=true});
 window.addEventListener('hashchange',()=>{if(location.hash==='#evidence-note')sourceNote.open=true});

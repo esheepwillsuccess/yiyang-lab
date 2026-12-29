@@ -14,7 +14,7 @@
 <header><div class="container bar">
 <a href="#home" class="brand"><svg viewBox="0 0 47 40" width="44" height="40" aria-hidden="true" fill="none"><circle cx="24.5" cy="15" r="12.4" fill="#cf603d"/><path d="M1 19q9-6 20 0t24 0M1 25q9-6 20 0t24 0M6 31q8-5 16 0t18 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><b>许艺洋</b><i>Yiyang Xu</i></a>
 <nav id="nav"><a href="#overview">成果速览</a><a href="#home" data-seek="grade">滚动演示</a><a href="#archive">全部作品</a><a href="#about">关于我</a></nav>
-<div class="tools"><a class="quick-mobile" href="#overview">成果速览</a><button id="theme" aria-label="切换深色主题" title="切换深色主题"><i data-icon="moon"></i></button><a class="dl dark" href="brief.pdf" download="许艺洋-纸上生鲸.pdf"><i data-icon="download"></i>项目简介</a><button id="menu" aria-expanded="false" aria-label="展开导航" aria-controls="nav"><i data-icon="menu"></i></button></div>
+<div class="tools"><a class="quick-mobile" href="#overview">成果速览</a><button id="theme" aria-label="切换深色主题" title="切换深色主题"><i data-icon="moon"></i></button><a class="dl dark" href="brief.pdf?v=stories2" download="许艺洋-纸上生鲸.pdf"><i data-icon="download"></i>项目简介</a><button id="menu" aria-expanded="false" aria-label="展开导航" aria-controls="nav"><i data-icon="menu"></i></button></div>
 </div><div class="readline"></div></header>
 <main>
 <section id="home" class="track start" aria-label="封面与主观题批改演示">
@@ -93,14 +93,14 @@
         <div class="eyebrow"><i>02</i> 英语　/　翻译与重练</div>
         <h2>翻译训练室</h2>
         <h3>看懂了译文，下一次还会漏吗？</h3>
-        <p>我把整卷翻译拆成单句。遇到漏译的词，就连同原句一起收藏。下次复习先重译，再看两次答案差在哪儿。</p>
+        <p>我把整卷翻译拆成单句。朋友收藏漏译的词时，原句也会一起保存。下次复习先重译，再对照两次译文。</p>
         <div class="datum"><b>186</b> 次作答 <span></span><b>229</b> 条错词记录</div>
         <button class="try-now" data-open="translate"><i data-icon="play"></i>试着翻译一句</button>
       </div>
       <div class="paper-demo words">
         <div class="paper-top"><b>翻译练习　/　示例</b><i>Revision</i></div>
         <p class="sentence">Progress often comes from looking back at our mistakes, <mark>not simply</mark> from doing more exercises.</p>
-        <div class="version">我的初译</div>
+        <div class="version">初译示例</div>
         <div class="answer lined">
           <div>进步往往来自回顾自己的错误。</div>
           <div>进步往往源于回顾自己的错误，<ins>而不只是做更多练习。</ins></div>
@@ -166,7 +166,7 @@
       <div class="brief">
         <div class="edition">02　/　学习流程设计</div>
         <h3>英语翻译训练室</h3>
-        <p>我把漏译的词连同原句一起收藏，重译后对照前后两版。</p>
+        <p>朋友可以把漏译的词连同原句一起收藏，重译后对照前后两版。</p>
         <div class="trace">翻译作答 186 次，错词表积累了 229 条记录</div>
         <div class="visit"><button data-open="translate"><i data-icon="play"></i>试着翻译</button><button data-seek="translate">看重译过程</button></div>
       </div>
@@ -195,7 +195,7 @@
 <h2>你好，我是许艺洋。</h2>
 <p>我的第一位用户是备考法考和考研的朋友。动手之前，我常想，哪一步可以交给程序，哪一步该留给人？想清楚了，就写下规则，借助 Codex 做出工具，再交到朋友手里，根据他们的使用反馈迭代。</p>
 <p>比如，一本题册里有好几道“第 1 题”。只看题号，程序就可能拿错答案。我让它同时核对章节和题号。六册题里，能唯一匹配的 2,019 题自动判分，剩下的 344 题保留原页，人工核对。</p>
-<a class="dl" href="brief.pdf" download="许艺洋-纸上生鲸.pdf"><i data-icon="download"></i>下载一页项目简介</a>
+<a class="dl" href="brief.pdf?v=stories2" download="许艺洋-纸上生鲸.pdf"><i data-icon="download"></i>下载一页项目简介</a>
 </div><div class="evidence"><canvas id="homecoming" width="880" height="562" aria-label="重新聚成座头鲸的汉字"></canvas><div><b>2,288</b>六个法律题库的作答次数</div><div><b>2,160</b>主观题批改次数</div><div><b>186</b>英语翻译作答记录</div><div><b>256</b>标记二刷的主观题</div>
 <details id="evidence-note"><summary>关于数据和演示</summary><p>截至 2026 年 12 月 22 日，六个法律题库的主练习表共记录 2,288 次作答，包含重练，未叠加分轮记录。</p><p>主观题库共收录 1,601 道题，累计批改 2,160 次，标记二刷的有 256 道。批改次数单独统计，不计入六站作答总数。英语翻译共作答 186 次，覆盖 74 道题。</p><p>36 项按独立工具或专题系列计数，合并同一工具的多个版本。</p><p>演示与朋友们的学习库隔离，项目规模取自原版。本页的体验数据仅保存在当前浏览器，可在带重置按钮的项目内清除。主观题与导图沿用原项目前端，其余项目以自拟样例重建核心操作。规则匹配只用于展示流程。</p><p>演示资料索引　<a href="https://www.stats.gov.cn/gk/tjfg/xgfxfg/202503/t20250311_1958931.html" target="_blank" rel="noopener noreferrer">《刑法》</a>、<a href="https://www.cac.gov.cn/2020-06/01/c_15925617772683192.htm" target="_blank" rel="noopener noreferrer">《民法典》</a>、<a href="https://www.locpg.gov.cn/2022-06/07/c_1211652714_3.htm" target="_blank" rel="noopener noreferrer">《宪法》</a>。页面动效灵感来自 <a href="https://github.com/jiezi1234/character-ocean" target="_blank" rel="noopener noreferrer">Character Ocean</a>。</p></details></div>
 </div>
@@ -212,5 +212,5 @@
 </section></main>
 <footer class="container"><span>© 2026　许艺洋</span><i>Yiyang Xu　/　Selected Works</i><a href="#home">回到开头</a></footer>
 <dialog id="detail" aria-labelledby="dt"><div class="shell"><div class="topline"><button class="close" aria-label="返回作品集"><i data-icon="close"></i><span>作品集</span></button><strong id="dt"></strong><div class="switch"><button id="live" aria-pressed="true">体验项目</button><button id="why" aria-pressed="false">设计思路</button></div></div><div id="screen"><div id="work"></div><article id="story" hidden></article></div></div></dialog>
-<script src="projects.js"></script><script src="originals.js"></script><script src="samples.js"></script><script src="studio.js"></script><script src="site.js"></script><script src="ocean.js"></script></body></html>
+<script src="projects.js?v=stories2"></script><script src="originals.js"></script><script src="samples.js"></script><script src="studio.js?v=stories2"></script><script src="site.js?v=stories2"></script><script src="ocean.js?v=stories2"></script></body></html>
 

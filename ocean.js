@@ -106,7 +106,7 @@ function showStep(d,n){
  if(d.id==='grade'){
   $('.total b',d.wrap).textContent=finished?'10':'6';
   $('.rubric span:last-child b',d.wrap).textContent=finished?'4 / 4':'0 / 4';
- }else if(d.id==='translate')$('.version',d.wrap).textContent=['我的初译','漏译定位','我的重译'][n];
+ }else if(d.id==='translate')$('.version',d.wrap).textContent=['初译示例','漏译定位','重译示例'][n];
  else $('.pages',d.wrap).setAttribute('aria-hidden',String(!finished));
 }
 function seek(id,n=0){

@@ -1,4 +1,4 @@
-function startDemo(p,host){
+function startDemo(p,host,view){
  const id=p.id,key='yy-tide-2.'+id, local=(()=>{try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}})();
  const initial=()=>({i:0,saved:[],attempts:[],drafts:{},notes:{},marks:{},done:{},star:[],review:{},log:[]});
  let d={...initial(),...local},tab=0,tabs=[],notice='',paused=true,elapsed=0,stamp=0,run,keyboard=null;
@@ -67,7 +67,7 @@ function startDemo(p,host){
     const history=d.attempts.filter(a=>a.i===i);
     return left+main(`<div class="row"><h3>译文对照</h3>${book()}</div><p class="english">${q[1]}</p><p class="written">${esc(last.text)}</p><p class="feedback">${q[2]}</p>`+note('本地匹配 '+last.hits+' / 3 组提示词。请对照语境自评，同义译法也可能正确。')+annotate(i,text).map(({en,cn,hit},j)=>`<div class="pair"><b>${en}</b><span>${cn}</span><small class="${hit?'ok':'miss'}">${hit?'已匹配':'待核对'}</small>${btn(d.saved.includes(i+'-'+j)?'已收录 · 移除':'收进错词本',()=>{toggle(d.saved,i+'-'+j);stay()})}</div>`).join('')+(history[1]?`<details><summary>上一次的译文</summary><p>${esc(history[1].text)}</p></details>`:'')+line(btn('修改译文',()=>{reveal=-1;stay()})+btn('下一句',()=>one((i+1)%sentences.length),'primary')));
    }
-   return left+main(`<div class="row"><small>ENGLISH I　/　${i+1} OF 6</small>${book()}</div><p class="english" lang="en">${q[1]}</p>`+area(k,'我的译文','先试着翻译这句话，提交后对照逻辑词与表达。')+line(example(k,q[3])+btn('提交并对照',()=>{if(!requireText(k,'可以自己写一句，也可以先填入示例。'))return;const raw=d.drafts[k];d.attempts.unshift({i,text:raw,hits:annotate(i,raw).filter(a=>a.hit).length,time:date()});reveal=i;stay()},'primary'))+(last?`<details><summary>查看上一次译文</summary><p>${esc(last.text)}</p></details>`:'')+note('译文只保存在本机。这里使用词组匹配和人工对照，原项目另接入批改服务。'));
+   return left+main(`<div class="row"><small>ENGLISH I　/　${i+1} OF 6</small>${book()}</div><p class="english" lang="en">${q[1]}</p>`+area(k,'你的译文','先试着翻译这句话，提交后对照逻辑词与表达。')+line(example(k,q[3])+btn('提交并对照',()=>{if(!requireText(k,'可以自己写一句，也可以先填入示例。'))return;const raw=d.drafts[k];d.attempts.unshift({i,text:raw,hits:annotate(i,raw).filter(a=>a.hit).length,time:date()});reveal=i;stay()},'primary'))+(last?`<details><summary>查看上一次译文</summary><p>${esc(last.text)}</p></details>`:'')+note('译文只保存在本机。这里使用词组匹配和人工对照，原项目另接入批改服务。'));
   };
  }
  function quiz(){
@@ -142,20 +142,47 @@ function reader(){
   }
  }
  function writer(){
-  const items=writing[id];tabs=['写作练习','逐句默写','存稿对照'];let shown=false,idx=0;
+  const items=writing[id],essay=id==='essay';
+  tabs=essay?['写作练习','范文表达','逐句默写','存稿对照']:['写作练习','逐句默写','存稿对照'];
+  const recallTab=tabs.indexOf('逐句默写'),historyTab=tabs.indexOf('存稿对照');
+  let shown=false,idx=0;
+  // 自拟节选与写作提示、默写共用同一组目标句。
+  const examples=[
+   {bridge:'In the margin she has written just one word, “Why?”',lines:[
+    ['描写画面','画中，一位读者正在安静的图书馆里做笔记。','模板改写','In the drawing, … 交代画面。把 is reading 换成 is making notes，读者手上的动作就更具体了。','In the drawing, two students are comparing their notes.'],
+    ['展开观点','养成提问的习惯，能让阅读变成主动思考的过程。','紧扣题意','页边那句“为什么”把画面和观点连在了一起。换个话题，可以沿用 The habit of … makes …，写清一种习惯带来的变化。','The habit of keeping a diary makes small changes easier to notice.']
+   ]},
+   {lead:'The chart shows how many students review their notes each week.',lines:[
+    ['描述变化','学生人数从 20 人增加到了 45 人。','模板改写','rose from … to … 写出起点和终点。若只想强调增加了多少，可以改成 rose by 25。','The number of members rose from 30 to 50.'],
+    ['解释原因','一种可能的解释是，即使日程很满，也容易抽出一点时间复习。','紧扣题意','图表只给出了人数变化。用 One possible explanation is that … 代替 The reason is that …，提醒读者这只是推测。','One possible explanation is that the library now stays open later.']
+   ]}
+  ];
   run=()=>{
    const i=d.i,q=items[i],k='w'+i,ref=q[2+idx],memo='m'+i+'-'+idx;
    const left=rail('写作任务',select(items.map(q=>q[0]),i,j=>{shown=false;idx=0;choose(j,tab)})+watch());
-   if(tab===2)return d.attempts.length?d.attempts.map(a=>logshow(a,items[a.i][0],note(a.mode+' · '+wc(a.text)+' 词'))).join(''):empty('完成写作或默写后，可在这里比较多个版本。');
-   if(tab===1){
+   const add=s=>{d.drafts[k]=((d.drafts[k]||'')+' '+s).trim();if(tab===0)return stay();save();go(0)};
+   const ex=essay&&examples[i],pick=j=>{shown=false;idx=j;stay()};
+   if(tab===historyTab)return d.attempts.length?d.attempts.map(a=>logshow(a,items[a.i][0],note(a.mode+' · '+wc(a.text)+' 词'))).join(''):empty('完成写作或默写后，可在这里比较多个版本。');
+   if(essay&&tab===1){
+    const [,cn,kind,reason,example]=ex.lines[idx];
+    const sentence=j=>j===idx?'<mark>'+q[j+2]+'</mark>':q[j+2];
+    const paragraph=[ex.lead,sentence(0),ex.bridge,sentence(1)].filter(Boolean).join(' ');
+    return left+main(`<h3>${q[0]}</h3>`+note('自拟范文节选 · 选一句看它在文中的作用')+
+     select(ex.lines.map(v=>v[0]),idx,pick)+
+     `<p lang="en" class="written">${paragraph}</p><p>${cn}</p><div class="feedback"><h3>${kind} · 为什么这样写</h3>${reason}</div>`+
+     note('换个话题试一试')+`<p lang="en">${example}</p>`+
+     line(btn('默写这句',()=>{shown=false;go(recallTab)},'primary')+btn('原句加入草稿',()=>add(ref))+btn('回去仿写',()=>go(0))))
+   }
+   if(tab===recallTab){
     const txt=d.drafts[memo]||'',norm=x=>x.toLowerCase().replace(/[^a-z]/g,'');
     const vals=txt.split(/\s+/).map(norm);
-    return left+main(`<h3>${q[0]}</h3>${note(q[1])}`+select(['第一句','第二句'],idx,j=>{shown=false;idx=j;stay()})+
-     (shown?`<p class="english">${ref.split(' ').map(w=>vals.includes(norm(w))?w:'<mark>'+w+'</mark>').join(' ')}</p>`:'<p class="written">回忆句子，再对照原句。可以先在“写作练习”查看两句提示。</p>')+
-     area(memo,'默写句子','写下刚才看到的句子。',3)+line(btn(shown?'遮住原句':'对照原句',()=>{shown=!shown;stay()},'primary')+btn('保存默写',()=>{if(!requireText(memo,'写下句子后再保存。'))return;d.attempts.unshift({i,time:date(),text:d.drafts[memo],mode:'句子默写'});save();go(2)}))+note('标黄显示本次没有写出的参考词，不判断语法和词序。'))
+    return left+main(`<h3>${q[0]}</h3>${note(q[1])}`+select(essay?ex.lines.map(v=>v[0]):['第一句','第二句'],idx,pick)+
+     (essay?`<p class="written">${ex.lines[idx][1]}</p>`:'')+
+     (shown?`<p class="english">${ref.split(' ').map(w=>vals.includes(norm(w))?w:'<mark>'+w+'</mark>').join(' ')}</p>`:essay?'':'<p class="written">回忆句子，再对照原句。可以先在“写作练习”查看两句提示。</p>')+
+     area(memo,'默写句子','写下刚才看到的句子。',3)+line(btn(shown?'遮住原句':'对照原句',()=>{shown=!shown;stay()},'primary')+btn('保存默写',()=>{if(!requireText(memo,'写下句子后再保存。'))return;d.attempts.unshift({i,time:date(),text:d.drafts[memo],mode:'句子默写'});save();go(historyTab)}))+note('标黄显示本次没有写出的参考词，不判断语法和词序。'))
    }
    return left+main(`<h3>${q[0]}</h3><p>${q[1]}</p>`+area(k,'英文草稿','写下你的段落，或在下方点选句子加入草稿。',7)+`<small id="wc">${wc(d.drafts[k])} 词</small>`+
-    line(btn('保存本次版本',()=>{if(!requireText(k,'先写下内容或插入下方例句。'))return;d.attempts.unshift({i,time:date(),text:d.drafts[k],mode:'写作稿'});save();go(2)},'primary')+btn('去默写',()=>{shown=false;go(1)}))+note('点击表达，将句子插入草稿末尾。')+q.slice(2).map(s=>btn('+　'+s,()=>{d.drafts[k]=((d.drafts[k]||'')+' '+s).trim();stay()},'option')).join(''))
+    line(btn('保存本次版本',()=>{if(!requireText(k,'先写下内容或插入下方例句。'))return;d.attempts.unshift({i,time:date(),text:d.drafts[k],mode:'写作稿'});save();go(historyTab)},'primary')+(essay?btn('查看范文表达',()=>go(1)):'')+btn('去默写',()=>{shown=false;go(recallTab)}))+note('点击表达，将句子插入草稿末尾。')+q.slice(2).map(s=>btn('+　'+s,()=>add(s),'option')).join(''))
   }
  }
  function notebook(){
@@ -199,6 +226,7 @@ function reader(){
   if(quizzes[id])quiz();else if(recallCards[id])recall();else if(readings[id])reader();else if(writing[id])writer();else ({translate:translator,plan:planner,backup:archiveDemo,mistakes:notebook,hub})[id]();
   render()
  }
+ if(id==='essay'&&view==='expressions')tab=1;
  init();
  const formKey=e=>{if(e.key==='Enter'&&e.target.id==='reader-search'){e.preventDefault();e.stopPropagation();keyboard?.(e)}};
  host.addEventListener('keydown',formKey);
